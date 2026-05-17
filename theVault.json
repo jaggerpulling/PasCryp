@@ -1,0 +1,6 @@
+{
+    "entries": [
+        {"site": "github.com", "username": "jagger", "password": "hunter2"},
+        {"site": "gmail.com",  "username": "jagger", "password": "correct-horse"}
+    ]
+}

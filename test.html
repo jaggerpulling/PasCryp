@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StegoVault</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f6f6f4;
+      --text: #1a1a18;
+      --text-secondary: #6b6b67;
+      --text-tertiary: #a0a09c;
+      --border: rgba(0,0,0,0.12);
+      --border-strong: rgba(0,0,0,0.25);
+      --green: #1D9E75;
+      --green-dark: #0F6E56;
+      --green-bg: #E1F5EE;
+      --green-text: #085041;
+      --green-mid: #5DCAA5;
+      --red-bg: #FCEBEB;
+      --red-text: #791F1F;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1e1e1c;
+        --bg-secondary: #2a2a28;
+        --text: #f0f0ec;
+        --text-secondary: #9a9a96;
+        --text-tertiary: #666662;
+        --border: rgba(255,255,255,0.1);
+        --border-strong: rgba(255,255,255,0.22);
+        --green-bg: #0a2e22;
+        --green-text: #9FE1CB;
+        --red-bg: #2e0a0a;
+        --red-text: #F7C1C1;
+      }
+    }
+
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2.5rem 1rem;
+    }
+
+    .container { width: 100%; max-width: 560px; }
+
+    .header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 2rem; }
+
+    .title {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+
+    .badge {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--green-text);
+      background: var(--green-bg);
+      padding: 3px 8px;
+      border-radius: 3px;
+    }
+
+    .mode-row { display: flex; align-items: center; gap: 8px; margin-bottom: 1.5rem; }
+
+    .mode-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      letter-spacing: 0.5px;
+    }
+
+    .mode-seg {
+      display: flex;
+      border: 0.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-left: auto;
+    }
+
+    .seg-btn {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 16px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-right: 0.5px solid var(--border);
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .seg-btn:last-child { border-right: none; }
+    .seg-btn.active { background: var(--bg-secondary); color: var(--text); }
+
+    .field-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .field-label i { font-size: 13px; }
+    .field { margin-bottom: 14px; }
+
+    .steg-input {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      padding: 10px 12px;
+      border: 0.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      width: 100%;
+    }
+
+    .steg-input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px rgba(29,158,117,0.15);
+    }
+
+    .steg-input::placeholder { color: var(--text-tertiary); }
+
+    textarea.steg-input {
+      resize: vertical;
+      min-height: 100px;
+      line-height: 1.6;
+    }
+
+    .pw-wrap { position: relative; }
+
+    .pw-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-tertiary);
+      font-size: 16px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      line-height: 1;
+    }
+
+    .drop-zone {
+      border: 0.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: var(--bg-secondary);
+      position: relative;
+    }
+
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: var(--green);
+      background: rgba(29,158,117,0.04);
+    }
+
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .drop-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .drop-label i { display: block; font-size: 24px; margin-bottom: 6px; color: var(--text-tertiary); }
+    .drop-label span { display: block; font-size: 10px; margin-top: 4px; color: var(--text-tertiary); }
+
+    .img-preview-wrap { display: none; margin-top: 8px; position: relative; }
+    .img-preview-wrap.show { display: block; }
+
+    .img-preview {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border);
+      display: block;
+    }
+
+    .img-overlay {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0,0,0,0.55);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: #fff;
+      letter-spacing: 0.5px;
+    }
+
+    .payload-tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+
+    .tab-btn {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green-mid);
+    }
+
+    .file-chip {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--green-text);
+      background: var(--green-bg);
+      border-radius: var(--radius-md);
+      padding: 7px 10px;
+      margin-top: 6px;
+    }
+
+    .file-chip.show { display: flex; }
+    .file-chip i { font-size: 14px; }
+
+    .clear-btn {
+      margin-left: auto;
+      cursor: pointer;
+      color: var(--green-text);
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 14px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .capacity-bar-wrap { display: none; align-items: center; gap: 10px; margin-top: 8px; }
+
+    .capacity-track {
+      flex: 1;
+      height: 3px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .capacity-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 99px;
+      transition: width 0.3s, background 0.3s;
+      width: 0%;
+    }
+
+    .capacity-fill.warn { background: #BA7517; }
+    .capacity-fill.over { background: #E24B4A; }
+
+    .capacity-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--text-tertiary);
+      min-width: 80px;
+      text-align: right;
+    }
+
+    /* Spec info box */
+    .spec-box {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--text-tertiary);
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      line-height: 1.8;
+      letter-spacing: 0.3px;
+    }
+
+    .spec-box span { color: var(--green-text); }
+
+    .divider { border: none; border-top: 0.5px solid var(--border); margin: 1.5rem 0; }
+
+    .actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn-primary {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      padding: 11px 24px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--green);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { background: var(--border); color: var(--text-tertiary); cursor: not-allowed; }
+
+    .btn-secondary {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 11px 20px;
+      border: 0.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover { background: var(--bg-secondary); }
+    .btn-secondary.show { display: flex; }
+
+    .status-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      margin-top: 12px;
+    }
+
+    .status-bar.show { display: flex; }
+    .status-bar.success { background: var(--green-bg); color: var(--green-text); }
+    .status-bar.error   { background: var(--red-bg);   color: var(--red-text);   }
+    .status-bar.loading { background: var(--bg-secondary); color: var(--text-secondary); }
+
+    /* Decoded output area */
+    .decoded-wrap {
+      display: none;
+      margin-top: 14px;
+    }
+
+    .decoded-wrap.show { display: block; }
+
+    .decoded-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .copy-btn {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      padding: 4px 10px;
+      border: 0.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+
+    .copy-btn:hover { background: var(--bg-secondary); color: var(--text); }
+
+    .decoded-output {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      padding: 12px;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 200px;
+      overflow-y: auto;
+      line-height: 1.6;
+    }
+
+    .download-file-btn {
+      margin-top: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      padding: 8px 14px;
+      border: 0.5px solid var(--green-mid);
+      border-radius: var(--radius-md);
+      background: var(--green-bg);
+      color: var(--green-text);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .download-file-btn.show { display: flex; }
+    .download-file-btn:hover { background: var(--green); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="title">StegoVault</span>
+      <span class="badge">LSB · AES-128-GCM · PBKDF2</span>
+    </div>
+
+    <!-- Crypto spec — matches Python pipeline exactly -->
+    <div class="spec-box">
+      key: <span>AES-128-GCM</span> &nbsp;·&nbsp;
+      kdf: <span>PBKDF2-SHA256</span> &nbsp;·&nbsp;
+      iterations: <span>600,000</span> &nbsp;·&nbsp;
+      layout: <span>[salt 16B][nonce 12B][ciphertext]</span>
+    </div>
+
+    <div class="mode-row">
+      <span class="mode-label">mode</span>
+      <div class="mode-seg">
+        <button class="seg-btn active" id="encBtn" onclick="setMode('encrypt')">
+          <i class="ti ti-lock"></i> encode
+        </button>
+        <button class="seg-btn" id="decBtn" onclick="setMode('decrypt')">
+          <i class="ti ti-lock-open"></i> decode
+        </button>
+      </div>
+    </div>
+
+    <!-- Carrier image -->
+    <div class="field">
+      <div class="field-label"><i class="ti ti-photo"></i> carrier image</div>
+      <div class="drop-zone" id="imgDrop"
+           ondragover="onDragOver(event)"
+           ondragleave="onDragLeave(event)"
+           ondrop="onImgDrop(event)">
+        <input type="file" accept="image/png,image/bmp" id="imgFile" onchange="onImgSelect(event)" aria-label="Upload carrier image" />
+        <div class="drop-label">
+          <i class="ti ti-cloud-upload"></i>
+          drop image here or click to browse
+          <span>PNG or BMP only — lossless formats preserve LSB data</span>
+        </div>
+      </div>
+      <div class="img-preview-wrap" id="imgPreviewWrap">
+        <img id="imgPreview" class="img-preview" alt="Carrier image preview" />
+        <div class="img-overlay" id="imgInfo"></div>
+      </div>
+    </div>
+
+    <!-- Payload section (encode only) -->
+    <div id="payloadSection">
+      <div class="payload-tabs">
+        <button class="tab-btn active" onclick="setPayload('text')">text message</button>
+        <button class="tab-btn" onclick="setPayload('file')">file payload</button>
+      </div>
+
+      <div id="textPayload">
+        <div class="field-label"><i class="ti ti-message"></i> payload</div>
+        <textarea class="steg-input" id="msgText" placeholder="type your secret message..." oninput="updateCapacity()"></textarea>
+        <div class="capacity-bar-wrap" id="capWrap">
+          <div class="capacity-track"><div class="capacity-fill" id="capFill"></div></div>
+          <span class="capacity-label" id="capLabel"></span>
+        </div>
+      </div>
+
+      <div id="filePayload" style="display:none">
+        <div class="field-label"><i class="ti ti-paperclip"></i> payload file</div>
+        <div class="drop-zone" style="padding:16px"
+             ondragover="onDragOver(event)"
+             ondragleave="onDragLeave(event)"
+             ondrop="onFileDrop(event)">
+          <input type="file" id="payloadFile" onchange="onFileSelect(event)" aria-label="Upload payload file" />
+          <div class="drop-label">
+            <i class="ti ti-file-upload"></i>
+            any file type
+          </div>
+        </div>
+        <div class="file-chip" id="fileChip">
+          <i class="ti ti-file"></i>
+          <span id="fileChipName"></span>
+          <button class="clear-btn" onclick="clearFile()" aria-label="Remove file"><i class="ti ti-x"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Password -->
+    <div class="field" style="margin-top:14px">
+      <div class="field-label"><i class="ti ti-key"></i> master password</div>
+      <div class="pw-wrap">
+        <input class="steg-input" type="password" id="pwField" placeholder="encryption passphrase" autocomplete="new-password" />
+        <button class="pw-toggle" onclick="togglePw()" aria-label="Toggle password visibility">
+          <i class="ti ti-eye" id="eyeIcon"></i>
+        </button>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <div class="actions">
+      <button class="btn-primary" id="mainBtn" onclick="handleMain()">
+        <i class="ti ti-lock" id="mainIcon"></i>
+        <span id="mainBtnLabel">encode image</span>
+      </button>
+      <button class="btn-secondary show" id="saveBtn" onclick="handleSave()" style="display:none">
+        <i class="ti ti-download"></i> save PNG
+      </button>
+    </div>
+
+    <div class="status-bar" id="statusBar">
+      <i class="ti" id="statusIcon"></i>
+      <span id="statusMsg"></span>
+    </div>
+
+    <!-- Decoded output -->
+    <div class="decoded-wrap" id="decodedWrap">
+      <div class="decoded-header">
+        <div class="field-label" style="margin-bottom:0"><i class="ti ti-message-2"></i> decoded message</div>
+        <button class="copy-btn" onclick="copyDecoded()"><i class="ti ti-copy"></i> copy</button>
+      </div>
+      <div class="decoded-output" id="decodedOutput"></div>
+      <button class="download-file-btn" id="downloadFileBtn" onclick="downloadDecodedFile()">
+        <i class="ti ti-download"></i> <span id="downloadFileLabel">download file</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let currentMode    = 'encrypt';
+    let currentPayload = 'text';
+    let imageFile      = null;
+    let payloadFileData = null;  // { name, data: ArrayBuffer }
+    let resultBlob     = null;
+    let decodedFileData = null;  // { name, data: ArrayBuffer } for binary decode
+
+    // ── Crypto constants — must match Python pipeline ──
+    // Layout: [ salt (16) ][ nonce (12) ][ ciphertext ]
+    // Key: AES-128-GCM (length: 128 bits)
+    // KDF: PBKDF2-SHA256, 600,000 iterations
+    // AAD: "authenticated but unencrypted data" (matches Python AAD)
+    const SALT_SIZE  = 16;
+    const NONCE_SIZE = 12;
+    const KEY_BITS   = 128;
+    const KDF_ITER   = 600000;
+    const AAD        = new TextEncoder().encode("authenticated but unencrypted data");
+
+    // ── Mode ──
+    function setMode(m) {
+      currentMode = m;
+      document.getElementById('encBtn').classList.toggle('active', m === 'encrypt');
+      document.getElementById('decBtn').classList.toggle('active', m === 'decrypt');
+      document.getElementById('payloadSection').style.display = m === 'encrypt' ? 'block' : 'none';
+      document.getElementById('mainBtnLabel').textContent = m === 'encrypt' ? 'encode image' : 'decode image';
+      document.getElementById('mainIcon').className = m === 'encrypt' ? 'ti ti-lock' : 'ti ti-lock-open';
+      clearStatus();
+      document.getElementById('saveBtn').style.display = 'none';
+      document.getElementById('decodedWrap').classList.remove('show');
+      resultBlob = null;
+      decodedFileData = null;
+    }
+
+    // ── Payload tabs ──
+    function setPayload(t) {
+      currentPayload = t;
+      document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === (t === 'text' ? 0 : 1)));
+      document.getElementById('textPayload').style.display = t === 'text' ? 'block' : 'none';
+      document.getElementById('filePayload').style.display = t === 'file' ? 'block' : 'none';
+    }
+
+    // ── Drag & drop ──
+    function onDragOver(e)  { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+    function onDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+
+    function onImgDrop(e) {
+      e.preventDefault(); e.currentTarget.classList.remove('drag-over');
+      const f = e.dataTransfer.files[0];
+      if (f) loadImage(f);
+    }
+    function onImgSelect(e) { if (e.target.files[0]) loadImage(e.target.files[0]); }
+
+    function loadImage(f) {
+      imageFile = f;
+      const url = URL.createObjectURL(f);
+      const img = document.getElementById('imgPreview');
+      img.src = url;
+      img.onload = () => {
+        document.getElementById('imgInfo').textContent = img.naturalWidth + '×' + img.naturalHeight;
+        updateCapacity();
+      };
+      document.getElementById('imgPreviewWrap').classList.add('show');
+      clearStatus();
+    }
+
+    function onFileDrop(e) {
+      e.preventDefault(); e.currentTarget.classList.remove('drag-over');
+      if (e.dataTransfer.files[0]) loadPayloadFile(e.dataTransfer.files[0]);
+    }
+    function onFileSelect(e) { if (e.target.files[0]) loadPayloadFile(e.target.files[0]); }
+
+    function loadPayloadFile(f) {
+      const reader = new FileReader();
+      reader.onload = ev => { payloadFileData = { name: f.name, data: ev.target.result }; };
+      reader.readAsArrayBuffer(f);
+      document.getElementById('fileChipName').textContent = f.name + ' (' + formatBytes(f.size) + ')';
+      document.getElementById('fileChip').classList.add('show');
+      updateCapacity();
+    }
+
+    function clearFile() {
+      payloadFileData = null;
+      document.getElementById('fileChip').classList.remove('show');
+      document.getElementById('payloadFile').value = '';
+    }
+
+    // ── Helpers ──
+    function formatBytes(b) {
+      if (b < 1024) return b + ' B';
+      if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+      return (b / 1048576).toFixed(1) + ' MB';
+    }
+
+    function togglePw() {
+      const f = document.getElementById('pwField');
+      const e = document.getElementById('eyeIcon');
+      if (f.type === 'password') { f.type = 'text'; e.className = 'ti ti-eye-off'; }
+      else { f.type = 'password'; e.className = 'ti ti-eye'; }
+    }
+
+    function updateCapacity() {
+      const capWrap = document.getElementById('capWrap');
+      if (!imageFile) { capWrap.style.display = 'none'; return; }
+      const img = document.getElementById('imgPreview');
+      // Available bytes = (pixels * 3 channels / 8 bits) - 4 byte header - crypto overhead
+      const cap = Math.floor((img.naturalWidth * img.naturalHeight * 3) / 8) - 4 - SALT_SIZE - NONCE_SIZE - 16;
+      let used = 0;
+      if (currentPayload === 'text') {
+        used = new TextEncoder().encode(document.getElementById('msgText').value).length;
+      } else if (payloadFileData) {
+        used = payloadFileData.data.byteLength;
+      }
+      const pct = Math.min((used / cap) * 100, 100);
+      const fill = document.getElementById('capFill');
+      fill.style.width = pct + '%';
+      fill.className = 'capacity-fill' + (pct > 90 ? ' over' : pct > 70 ? ' warn' : '');
+      document.getElementById('capLabel').textContent = formatBytes(used) + ' / ' + formatBytes(cap);
+      capWrap.style.display = 'flex';
+    }
+
+    function showStatus(type, msg) {
+      const bar = document.getElementById('statusBar');
+      bar.className = 'status-bar show ' + type;
+      document.getElementById('statusIcon').className = 'ti ' + (
+        type === 'success' ? 'ti-check' :
+        type === 'error'   ? 'ti-alert-circle' : 'ti-loader'
+      );
+      document.getElementById('statusMsg').textContent = msg;
+    }
+
+    function clearStatus() { document.getElementById('statusBar').className = 'status-bar'; }
+
+    // ── Crypto — matches Python AESEncrypter.py exactly ──
+    // Layout: [ salt (16B) ][ nonce (12B) ][ ciphertext ]
+    // Same as Python: key + nonce replaced by salt + nonce (key derived via PBKDF2)
+
+    async function deriveKey(password, salt) {
+      const enc = new TextEncoder();
+      const keyMat = await crypto.subtle.importKey(
+        'raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']
+      );
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: KDF_ITER, hash: 'SHA-256' },
+        keyMat,
+        { name: 'AES-GCM', length: KEY_BITS },  // 128-bit — matches Python KEY_SIZE=16
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function encryptPayload(payload, password) {
+      const salt  = crypto.getRandomValues(new Uint8Array(SALT_SIZE));
+      const nonce = crypto.getRandomValues(new Uint8Array(NONCE_SIZE));
+      const key   = await deriveKey(password, salt);
+
+      // AAD matches Python: b"authenticated but unencrypted data"
+      const ct = await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv: nonce, additionalData: AAD },
+        key,
+        payload
+      );
+
+      // Bundle: [ salt (16) ][ nonce (12) ][ ciphertext ]
+      const out = new Uint8Array(SALT_SIZE + NONCE_SIZE + ct.byteLength);
+      out.set(salt,  0);
+      out.set(nonce, SALT_SIZE);
+      out.set(new Uint8Array(ct), SALT_SIZE + NONCE_SIZE);
+      return out;
+    }
+
+    async function decryptPayload(data, password) {
+      const salt  = data.slice(0, SALT_SIZE);
+      const nonce = data.slice(SALT_SIZE, SALT_SIZE + NONCE_SIZE);
+      const ct    = data.slice(SALT_SIZE + NONCE_SIZE);
+      const key   = await deriveKey(password, salt);
+
+      return crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: nonce, additionalData: AAD },
+        key,
+        ct
+      );
+    }
+
+    // ── LSB steganography — matches Python ImageSteg.py exactly ──
+    // Header: 4-byte big-endian length, then payload bits
+    // Channel order: R, G, B (alpha skipped)
+
+    function embedLSB(imageData, bytes) {
+      const pixels = imageData.data;
+
+      // 4-byte big-endian length header — matches Python: data_len.to_bytes(4, byteorder='big')
+      const lenBytes = new Uint8Array(4);
+      new DataView(lenBytes.buffer).setUint32(0, bytes.length, false);
+
+      const allBytes = new Uint8Array(4 + bytes.length);
+      allBytes.set(lenBytes, 0);
+      allBytes.set(bytes, 4);
+
+      const totalBits = allBytes.length * 8;
+      const available = Math.floor(pixels.length * 0.75); // skip alpha channels
+      if (totalBits > available) throw new Error('payload too large for this image — use a bigger carrier');
+
+      let pi = 0;
+      for (let b = 0; b < totalBits; b++) {
+        while (pi % 4 === 3) pi++;  // skip alpha channel
+        const bit = (allBytes[Math.floor(b / 8)] >> (7 - (b % 8))) & 1;
+        pixels[pi] = (pixels[pi] & 0xFE) | bit;
+        pi++;
+      }
+      return imageData;
+    }
+
+    function extractLSB(imageData) {
+      const pixels = imageData.data;
+
+      function readBits(count, startPi) {
+        const bits = [];
+        let pi = startPi;
+        while (bits.length < count) {
+          while (pi % 4 === 3) pi++;  // skip alpha
+          bits.push(pixels[pi++] & 1);
+        }
+        return { bits, pi };
+      }
+
+      // Read 32-bit big-endian length header — matches Python: bits_to_int(bits[:32])
+      const { bits: hBits, pi: pi1 } = readBits(32, 0);
+      let len = 0;
+      for (let i = 0; i < 32; i++) len = (len << 1) | hBits[i];
+
+      if (len <= 0 || len > pixels.length) throw new Error('no hidden data found in this image');
+
+      // Read payload bits
+      const { bits: pBits } = readBits(len * 8, pi1);
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        let byte = 0;
+        for (let j = 0; j < 8; j++) byte = (byte << 1) | pBits[i * 8 + j];
+        bytes[i] = byte;
+      }
+      return bytes;
+    }
+
+    // ── File payload framing ──
+    // When hiding a file, prepend its filename so we can recover it on decode
+    // Format: [ 2-byte filename length ][ filename bytes ][ file bytes ]
+
+    function frameFilePayload(name, data) {
+      const nameBytes = new TextEncoder().encode(name);
+      const frame = new Uint8Array(2 + nameBytes.length + data.byteLength);
+      frame[0] = (nameBytes.length >> 8) & 0xFF;
+      frame[1] = nameBytes.length & 0xFF;
+      frame.set(nameBytes, 2);
+      frame.set(new Uint8Array(data), 2 + nameBytes.length);
+      return frame;
+    }
+
+    function unframeFilePayload(bytes) {
+      const nameLen = (bytes[0] << 8) | bytes[1];
+      const name = new TextDecoder().decode(bytes.slice(2, 2 + nameLen));
+      const data = bytes.slice(2 + nameLen);
+      return { name, data };
+    }
+
+    // ── Copy decoded ──
+    function copyDecoded() {
+      const text = document.getElementById('decodedOutput').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelector('.copy-btn');
+        btn.innerHTML = '<i class="ti ti-check"></i> copied';
+        setTimeout(() => btn.innerHTML = '<i class="ti ti-copy"></i> copy', 1500);
+      });
+    }
+
+    // ── Download decoded file ──
+    function downloadDecodedFile() {
+      if (!decodedFileData) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([decodedFileData.data]));
+      a.download = decodedFileData.name;
+      a.click();
+    }
+
+    // ── Main handler ──
+    async function handleMain() {
+      if (!imageFile) { showStatus('error', 'no carrier image loaded'); return; }
+      const pw = document.getElementById('pwField').value;
+      if (!pw)   { showStatus('error', 'password required'); return; }
+
+      const btn = document.getElementById('mainBtn');
+      btn.disabled = true;
+
+      if (currentMode === 'encrypt') {
+        // ── ENCODE ──
+        let raw;
+        let isFile = false;
+
+        if (currentPayload === 'text') {
+          const msg = document.getElementById('msgText').value;
+          if (!msg) { showStatus('error', 'payload is empty'); btn.disabled = false; return; }
+          raw = new TextEncoder().encode(msg);
+        } else {
+          if (!payloadFileData) { showStatus('error', 'no payload file selected'); btn.disabled = false; return; }
+          raw = frameFilePayload(payloadFileData.name, payloadFileData.data);
+          isFile = true;
+        }
+
+        // Prefix a 1-byte type flag: 0x00 = text, 0x01 = file
+        const typed = new Uint8Array(1 + raw.length);
+        typed[0] = isFile ? 0x01 : 0x00;
+        typed.set(raw, 1);
+
+        showStatus('loading', 'deriving key via PBKDF2 (600k rounds)...');
+        try {
+          const encrypted = await encryptPayload(typed, pw);
+
+          const img = document.getElementById('imgPreview');
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+          embedLSB(imgData, encrypted);
+          ctx.putImageData(imgData, 0, 0);
+
+          canvas.toBlob(blob => {
+            resultBlob = blob;
+            showStatus('success', 'encoded — download your stego image');
+            document.getElementById('saveBtn').style.display = 'flex';
+            btn.disabled = false;
+          }, 'image/png');
+        } catch (e) {
+          showStatus('error', e.message || 'encoding failed');
+          btn.disabled = false;
+        }
+
+      } else {
+        // ── DECODE ──
+        showStatus('loading', 'extracting & decrypting...');
+        document.getElementById('decodedWrap').classList.remove('show');
+        document.getElementById('downloadFileBtn').classList.remove('show');
+        decodedFileData = null;
+
+        try {
+          const img = document.getElementById('imgPreview');
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+          const extracted  = extractLSB(imgData);
+          const decrypted  = await decryptPayload(extracted, pw);
+          const typed      = new Uint8Array(decrypted);
+          const typeFlag   = typed[0];
+          const payload    = typed.slice(1);
+
+          if (typeFlag === 0x01) {
+            // File payload
+            const { name, data } = unframeFilePayload(payload);
+            decodedFileData = { name, data };
+            document.getElementById('decodedOutput').textContent = '[binary file: ' + name + ' — ' + formatBytes(data.byteLength) + ']';
+            document.getElementById('downloadFileLabel').textContent = 'download ' + name;
+            document.getElementById('downloadFileBtn').classList.add('show');
+          } else {
+            // Text payload
+            const text = new TextDecoder().decode(payload);
+            document.getElementById('decodedOutput').textContent = text;
+          }
+
+          document.getElementById('decodedWrap').classList.add('show');
+          showStatus('success', 'decoded successfully');
+        } catch (e) {
+          showStatus('error', 'decryption failed — wrong password or image has no hidden data');
+        }
+
+        btn.disabled = false;
+      }
+    }
+
+    function handleSave() {
+      if (!resultBlob || !imageFile) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(resultBlob);
+      a.download = 'stego_' + imageFile.name.replace(/\.[^.]+$/, '') + '.png';
+      a.click();
+    }
+  </script>
+</body>
+</html>
